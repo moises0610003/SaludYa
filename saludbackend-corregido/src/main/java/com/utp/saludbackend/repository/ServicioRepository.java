@@ -13,6 +13,8 @@ public interface ServicioRepository extends JpaRepository<Servicio, Long> {
 
     long countByActivoTrue();
 
+    boolean existsByNombre(String nombre);
+
     boolean existsByEspecialidadId(Long especialidadId);
 
     @Query("SELECT s FROM Servicio s WHERE LOWER(s.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))")

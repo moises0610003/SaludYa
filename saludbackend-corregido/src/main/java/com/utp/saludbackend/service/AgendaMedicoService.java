@@ -50,6 +50,9 @@ public class AgendaMedicoService {
         }
 
         horarioRepository.deleteByMedicoId(medicoId);
+        // Fuerza el DELETE antes de insertar la nueva agenda. Así una edición no
+        // choca con la restricción única medico_id + dia_semana.
+        horarioRepository.flush();
         List<HorarioMedico> horarios = requests.stream().map(request -> {
             HorarioMedico horario = new HorarioMedico();
             horario.setMedico(medico);

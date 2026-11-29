@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-const API = 'http://localhost:8080/api';
+const API = 'https://saludya-production-bd7b4788.up.railway.app/api';
 
 interface AuthUser {
   token: string;

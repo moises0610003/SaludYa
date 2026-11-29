@@ -12,7 +12,7 @@ Aplicación para la gestión de citas médicas.
 2. Ejecuta el backend desde `saludbackend-corregido/` con `./mvnw spring-boot:run`.
 3. Ejecuta el frontend desde `saludfrontend/` con `npm install` y `npm start`.
 
-El frontend local espera la API en `http://localhost:8080/api`.
+El frontend publicado consume la API en Railway. Para desarrollo local, cambia temporalmente la constante `API` de `saludfrontend/src/app/app.ts` a `http://localhost:8080/api`.
 
 ## Publicación
 

@@ -4,11 +4,14 @@ import com.utp.saludbackend.entity.Especialidad;
 import com.utp.saludbackend.entity.NombreRol;
 import com.utp.saludbackend.entity.Rol;
 import com.utp.saludbackend.entity.Medico;
+import com.utp.saludbackend.entity.Reserva;
+import com.utp.saludbackend.entity.EstadoReserva;
 import com.utp.saludbackend.entity.Servicio;
 import com.utp.saludbackend.entity.Usuario;
 import com.utp.saludbackend.repository.EspecialidadRepository;
 import com.utp.saludbackend.repository.MedicoRepository;
 import com.utp.saludbackend.repository.RolRepository;
+import com.utp.saludbackend.repository.ReservaRepository;
 import com.utp.saludbackend.repository.ServicioRepository;
 import com.utp.saludbackend.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Component
 @RequiredArgsConstructor
@@ -29,6 +34,7 @@ public class DataInitializer implements CommandLineRunner {
     private final EspecialidadRepository especialidadRepository;
     private final MedicoRepository medicoRepository;
     private final ServicioRepository servicioRepository;
+    private final ReservaRepository reservaRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.admin.email:admin@salud.com}")
@@ -107,20 +113,79 @@ public class DataInitializer implements CommandLineRunner {
 
         if (demoPatientPassword == null || demoPatientPassword.isBlank()) return;
         Rol rolPaciente = rolRepository.findByNombre(NombreRol.PACIENTE).orElseThrow();
-        for (int i = 1; i <= 10; i++) {
-            String email = String.format("paciente%02d@salud.demo", i);
-            if (!usuarioRepository.existsByEmail(email)) {
-                Usuario paciente = new Usuario();
-                paciente.setNombres("Paciente " + i);
-                paciente.setApellidos("Demostración");
-                paciente.setEmail(email);
-                paciente.setPassword(passwordEncoder.encode(demoPatientPassword));
-                paciente.setDni(String.format("%08d", 10000000 + i));
-                paciente.setTelefono("999000" + String.format("%03d", i));
-                paciente.setRol(rolPaciente);
-                paciente.setActivo(true);
-                usuarioRepository.save(paciente);
-            }
+        List<PatientSeed> pacientes = List.of(
+                new PatientSeed("Camila", "Rojas", "camila.rojas@salud.com", "74125801", "987421501"),
+                new PatientSeed("Mateo", "García", "mateo.garcia@salud.com", "74125802", "987421502"),
+                new PatientSeed("Valeria", "Quispe", "valeria.quispe@salud.com", "74125803", "987421503"),
+                new PatientSeed("Sebastián", "López", "sebastian.lopez@salud.com", "74125804", "987421504"),
+                new PatientSeed("Daniela", "Flores", "daniela.flores@salud.com", "74125805", "987421505"),
+                new PatientSeed("Andrés", "Mendoza", "andres.mendoza@salud.com", "74125806", "987421506"),
+                new PatientSeed("Luciana", "Torres", "luciana.torres@salud.com", "74125807", "987421507"),
+                new PatientSeed("Diego", "Castillo", "diego.castillo@salud.com", "74125808", "987421508"),
+                new PatientSeed("Mariana", "Vega", "mariana.vega@salud.com", "74125809", "987421509"),
+                new PatientSeed("Renato", "Silva", "renato.silva@salud.com", "74125810", "987421510"));
+
+        List<Usuario> pacientesCreados = new java.util.ArrayList<>();
+        for (int i = 0; i < pacientes.size(); i++) {
+            PatientSeed seed = pacientes.get(i);
+            int numeroPaciente = i + 1;
+            Usuario paciente = usuarioRepository.findByEmail(seed.email())
+                    .orElseGet(() -> usuarioRepository.findByEmail(String.format("paciente%02d@salud.demo", numeroPaciente))
+                            .orElseGet(Usuario::new));
+            paciente.setNombres(seed.nombres());
+            paciente.setApellidos(seed.apellidos());
+            paciente.setEmail(seed.email());
+            paciente.setPassword(passwordEncoder.encode(demoPatientPassword));
+            paciente.setDni(seed.dni());
+            paciente.setTelefono(seed.telefono());
+            paciente.setFechaNacimiento(LocalDate.of(1990 + i, (i % 12) + 1, (i % 27) + 1));
+            paciente.setRol(rolPaciente);
+            paciente.setActivo(true);
+            pacientesCreados.add(usuarioRepository.save(paciente));
         }
+
+        crearCitasDeDemostracion(pacientesCreados);
+    }
+
+    private void crearCitasDeDemostracion(List<Usuario> pacientes) {
+        List<Medico> medicos = medicoRepository.findByActivoTrue();
+        List<Servicio> servicios = servicioRepository.findByActivoTrue();
+        if (medicos.isEmpty() || servicios.isEmpty()) return;
+
+        int anio = LocalDate.now().getYear();
+        List<LocalDate> fechas = List.of(
+                LocalDate.of(anio, 10, 3), LocalDate.of(anio, 10, 9), LocalDate.of(anio, 10, 16),
+                LocalDate.of(anio, 10, 23), LocalDate.of(anio, 10, 30), LocalDate.of(anio, 11, 4),
+                LocalDate.of(anio, 11, 11), LocalDate.of(anio, 11, 18), LocalDate.of(anio, 11, 25),
+                LocalDate.of(anio, 11, 30), LocalDate.of(anio, 12, 2), LocalDate.of(anio, 12, 5),
+                LocalDate.of(anio, 12, 9), LocalDate.of(anio, 12, 12), LocalDate.of(anio, 12, 16),
+                LocalDate.of(anio, 12, 19), LocalDate.of(anio, 12, 23), LocalDate.of(anio, 12, 27));
+        List<EstadoReserva> estados = List.of(
+                EstadoReserva.ATENDIDA, EstadoReserva.ATENDIDA, EstadoReserva.CANCELADA,
+                EstadoReserva.ATENDIDA, EstadoReserva.CANCELADA, EstadoReserva.ATENDIDA,
+                EstadoReserva.ATENDIDA, EstadoReserva.ATENDIDA, EstadoReserva.CANCELADA,
+                EstadoReserva.CONFIRMADA, EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA,
+                EstadoReserva.PENDIENTE, EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA,
+                EstadoReserva.PENDIENTE, EstadoReserva.CONFIRMADA, EstadoReserva.PENDIENTE);
+        for (int i = 0; i < fechas.size(); i++) {
+            Medico medico = medicos.get(i % medicos.size());
+            Servicio servicio = servicios.stream()
+                    .filter(s -> s.getEspecialidad().getId().equals(medico.getEspecialidad().getId()))
+                    .findFirst().orElse(null);
+            LocalTime hora = LocalTime.of(8 + (i % 8), i % 2 == 0 ? 0 : 30);
+            if (servicio == null || reservaRepository.existsByMedicoIdAndFechaAndHora(medico.getId(), fechas.get(i), hora)) continue;
+            Reserva reserva = new Reserva();
+            reserva.setPaciente(pacientes.get(i % pacientes.size()));
+            reserva.setMedico(medico);
+            reserva.setServicio(servicio);
+            reserva.setFecha(fechas.get(i));
+            reserva.setHora(hora);
+            reserva.setEstado(estados.get(i));
+            reserva.setMotivo("Consulta de seguimiento");
+            reservaRepository.save(reserva);
+        }
+    }
+
+    private record PatientSeed(String nombres, String apellidos, String email, String dni, String telefono) {
     }
 }

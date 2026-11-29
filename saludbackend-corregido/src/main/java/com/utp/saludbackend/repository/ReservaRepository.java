@@ -28,6 +28,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     boolean existsByMedicoIdAndFechaAndHoraAndEstadoNot(
             Long medicoId, LocalDate fecha, LocalTime hora, EstadoReserva estado);
 
+    boolean existsByMedicoIdAndFechaAndHora(Long medicoId, LocalDate fecha, LocalTime hora);
+
     long countByEstado(EstadoReserva estado);
 
     long countByFechaAndEstadoNot(LocalDate fecha, EstadoReserva estado);

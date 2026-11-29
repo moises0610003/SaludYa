@@ -1,0 +1,1205 @@
+@if (view === 'login' || view === 'register') {
+  <main class="auth-page">
+    <section class="auth-card">
+      <aside class="hero-panel">
+        <div class="hero-top">
+          <span class="brand-mark">✚</span><span>Salud<span class="brand-light">Ya</span></span>
+        </div>
+        <div class="hero-copy">
+          <span class="eyebrow">TU SALUD, A UN CLIC</span>
+          <h1>Una atención más cercana empieza aquí.</h1>
+          <p>Encuentra especialistas, elige tu horario y organiza tus citas médicas fácilmente.</p>
+        </div>
+        <div class="doctor-illustration" aria-label="Ilustración de atención médica">
+          <div class="sun-shape"></div>
+          <div class="doctor-card">
+            <span class="doctor-head">☺</span><span class="doctor-coat">✚</span>
+          </div>
+          <div class="float-note"><span>✦</span> Cuidamos de ti</div>
+        </div>
+        <div class="hero-footer"><span>Atención simple y segura</span><span>01 — 02</span></div>
+      </aside>
+
+      <section class="form-panel">
+        <div class="mobile-brand">
+          <span class="brand-mark">✚</span> Salud<span class="brand-light">Ya</span>
+        </div>
+        <div class="form-inner">
+          <div class="tabs">
+            <button [class.active]="view === 'login'" (click)="show('login')">Iniciar sesión</button
+            ><button [class.active]="view === 'register'" (click)="show('register')">
+              Crear cuenta
+            </button>
+          </div>
+          @if (view === 'login') {
+            <span class="eyebrow blue">BIENVENIDO DE VUELTA</span>
+            <h2>Inicia sesión</h2>
+            <p class="form-subtitle">Ingresa tus datos para continuar con tu atención.</p>
+            <form (ngSubmit)="login()">
+              <label
+                >Correo electrónico<input
+                  type="email"
+                  name="loginEmail"
+                  [(ngModel)]="loginForm.email"
+                  placeholder="tu@correo.com"
+                  autocomplete="username"
+                  required
+              /></label>
+              <label
+                >Contraseña<input
+                  type="password"
+                  name="loginPassword"
+                  [(ngModel)]="loginForm.password"
+                  placeholder="Tu contraseña"
+                  autocomplete="current-password"
+                  required
+              /></label>
+              <button class="primary-button" type="submit" [disabled]="busy">
+                {{ busy ? 'Ingresando…' : 'Ingresar a mi cuenta' }} <span>→</span>
+              </button>
+            </form>
+            <p class="form-foot">
+              ¿Aún no tienes cuenta?
+              <button class="text-button" (click)="show('register')">
+                Regístrate como paciente
+              </button>
+            </p>
+          } @else {
+            <span class="eyebrow blue">EMPECEMOS POR TI</span>
+            <h2>Crea tu cuenta</h2>
+            <p class="form-subtitle">Regístrate como paciente para reservar tus citas.</p>
+            <form class="register-form" (ngSubmit)="register()">
+              <div class="two-fields">
+                <label
+                  >Nombres<input
+                    name="nombres"
+                    [(ngModel)]="registerForm.nombres"
+                    maxlength="80"
+                    required /></label
+                ><label
+                  >Apellidos<input
+                    name="apellidos"
+                    [(ngModel)]="registerForm.apellidos"
+                    maxlength="80"
+                    required
+                /></label>
+              </div>
+              <label
+                >Correo electrónico<input
+                  type="email"
+                  name="email"
+                  [(ngModel)]="registerForm.email"
+                  placeholder="tu@correo.com"
+                  required
+              /></label>
+              <div class="two-fields">
+                <label
+                  >DNI<input
+                    name="dni"
+                    [(ngModel)]="registerForm.dni"
+                    inputmode="numeric"
+                    minlength="8"
+                    maxlength="8"
+                    placeholder="8 dígitos"
+                    required /></label
+                ><label
+                  >Teléfono<input
+                    name="telefono"
+                    [(ngModel)]="registerForm.telefono"
+                    inputmode="numeric"
+                    minlength="9"
+                    maxlength="9"
+                    placeholder="9 dígitos"
+                /></label>
+              </div>
+              <div class="two-fields">
+                <label
+                  >Fecha de nacimiento<input
+                    type="date"
+                    name="nacimiento"
+                    [(ngModel)]="registerForm.fechaNacimiento"
+                    required /></label
+                ><label
+                  >Contraseña<input
+                    type="password"
+                    name="password"
+                    [(ngModel)]="registerForm.password"
+                    minlength="6"
+                    maxlength="72"
+                    required
+                /></label>
+              </div>
+              <button class="primary-button" type="submit" [disabled]="busy">
+                {{ busy ? 'Creando cuenta…' : 'Crear cuenta de paciente' }} <span>→</span>
+              </button>
+            </form>
+            <p class="form-foot">
+              ¿Ya estás registrado?
+              <button class="text-button" (click)="show('login')">Inicia sesión</button>
+            </p>
+          }
+          @if (message) {
+            <div class="notice" [class.error]="messageError">{{ message }}</div>
+          }
+          <div class="secure-note">
+            <span>⌑</span> Tus datos personales se gestionan de forma segura.
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+} @else {
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="side-brand" href="javascript:void(0)"
+        ><span class="brand-mark">✚</span><span>Salud<span class="brand-light">Ya</span></span></a
+      >
+      <div class="side-caption">MENÚ PRINCIPAL</div>
+      @if (view === 'admin') {
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'dashboard' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'dashboard'"
+          (click)="selectAdminPage('dashboard')"
+        >
+          <span>▦</span> Panel general
+        </button>
+      } @else {
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="patientPage === 'dashboard' ? '#1c85dc' : 'transparent'"
+          [class.selected]="patientPage === 'dashboard'"
+          (click)="selectPatientPage('dashboard')"
+        >
+          <span>▦</span> Panel general
+        </button>
+      }
+      @if (view === 'patient') {
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="patientPage === 'booking' ? '#1c85dc' : 'transparent'"
+          [class.selected]="patientPage === 'booking'"
+          (click)="selectPatientPage('booking')"
+        >
+          <span>＋</span> Reservar una cita
+        </button>
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="patientPage === 'appointments' ? '#1c85dc' : 'transparent'"
+          [class.selected]="patientPage === 'appointments'"
+          (click)="selectPatientPage('appointments')"
+        >
+          <span>▣</span> Mis citas
+        </button>
+      }
+      @if (view === 'admin') {
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'appointments' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'appointments'"
+          (click)="selectAdminPage('appointments')"
+        >
+          <span>▣</span> Reservas
+        </button>
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'patients' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'patients'"
+          (click)="selectAdminPage('patients')"
+        >
+          <span>♙</span> Pacientes
+        </button>
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'specialties' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'specialties'"
+          (click)="selectAdminPage('specialties')"
+        >
+          <span>♡</span> Especialidades
+        </button>
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'doctors' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'doctors'"
+          (click)="selectAdminPage('doctors')"
+        >
+          <span>♙</span> Médicos
+        </button>
+        <button
+          class="side-link"
+          style="border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit"
+          [style.background-color]="adminPage === 'services' ? '#1c85dc' : 'transparent'"
+          [class.selected]="adminPage === 'services'"
+          (click)="selectAdminPage('services')"
+        >
+          <span>＋</span> Servicios médicos
+        </button>
+      }
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon">✦</span><b>¿Necesitas ayuda?</b
+          ><small>Estamos para orientarte.</small
+          ><a href="mailto:soporte@saludya.pe">Contactar soporte →</a>
+        </div>
+        <button class="side-link logout" (click)="logout()"><span>↪</span> Cerrar sesión</button>
+      </div>
+    </aside>
+    <main class="dashboard-main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">✚</span> SaludYa</div>
+        <div class="breadcrumbs">
+          Inicio <span>/</span>
+          <b>{{
+            view === 'admin'
+              ? adminPageTitle
+              : patientPage === 'dashboard'
+                ? 'Mi espacio'
+                : patientPageTitle
+          }}</b>
+        </div>
+        <div class="top-user">
+          <button class="icon-button" aria-label="Notificaciones">♧</button
+          ><span class="avatar">{{ initials }}</span
+          ><span class="user-label"
+            ><b>{{ user?.nombres }} {{ user?.apellidos }}</b
+            ><small>{{ view === 'admin' ? 'Administrador' : 'Paciente' }}</small></span
+          >
+          <div class="user-menu-wrap">
+            <button
+              class="icon-button menu-toggle"
+              (click)="toggleUserMenu()"
+              [attr.aria-expanded]="userMenuOpen"
+              aria-label="Abrir menú de usuario"
+            >
+              ⌄
+            </button>
+            @if (userMenuOpen) {
+              <div class="user-menu">
+                <button (click)="logout()">↪ &nbsp; Cerrar sesión</button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+      <section class="content-area">
+        @if (view === 'patient') {
+          @if (patientPage === 'dashboard') {
+            <div class="welcome-row">
+              <div>
+                <span class="eyebrow blue">{{ today }}</span>
+                <h1>Hola, {{ user?.nombres }} <span class="wave">✦</span></h1>
+                <p>Este es el resumen de tu atención médica.</p>
+              </div>
+              <button
+                class="primary-button compact"
+                type="button"
+                (click)="selectPatientPage('booking')"
+              >
+                ＋ Reservar una cita
+              </button>
+            </div>
+          } @else {
+            <div class="welcome-row">
+              <div>
+                <span class="eyebrow blue">{{ today }}</span>
+                <h1>{{ patientPageTitle }}</h1>
+                <p>
+                  {{
+                    patientPage === 'booking'
+                      ? 'Elige el servicio, profesional, fecha y horario para tu atención.'
+                      : 'Consulta el estado y los detalles de tus reservas.'
+                  }}
+                </p>
+              </div>
+            </div>
+          }
+          @if (message) {
+            <div class="notice" [class.error]="messageError">{{ message }}</div>
+          }
+          @if (patientPage === 'dashboard') {
+            <div class="metric-grid patient-metrics">
+              <article class="metric-card patient-stat appointments-stat">
+                <div class="metric-icon">▣</div>
+                <span>Citas activas</span><b>{{ upcomingCount }}</b
+                ><small>Reservas que siguen vigentes</small>
+                <div class="metric-decoration">✦</div>
+              </article>
+              <article class="metric-card patient-stat specialties-stat">
+                <div class="metric-icon">♡</div>
+                <span>Especialidades</span><b>{{ specialties.length }}</b
+                ><small>Opciones para tu atención</small>
+                <div class="metric-decoration">♡</div>
+              </article>
+              <article class="metric-card patient-stat doctors-stat">
+                <div class="metric-icon">✚</div>
+                <span>Profesionales</span><b>{{ doctors.length }}</b
+                ><small>Médicos disponibles</small>
+                <div class="metric-decoration">✚</div>
+              </article>
+            </div>
+          }
+          <div class="patient-layout">
+            @if (patientPage === 'dashboard' || patientPage === 'appointments') {
+              <section class="surface appointments-panel" id="appointments">
+                <div class="section-heading">
+                  <div>
+                    <span class="eyebrow blue">TU AGENDA</span>
+                    <h2>Mis próximas citas</h2>
+                    <p>Revisa tus reservas activas y su estado.</p>
+                  </div>
+                  <span class="soft-badge">{{ upcomingCount }} activas</span>
+                </div>
+                @if (activeAppointments.length) {
+                  <div class="appointment-list">
+                    @for (
+                      appointment of activeAppointments;
+                      track trackAppointment($index, appointment)
+                    ) {
+                      <article class="appointment-row">
+                        <div class="date-tile">
+                          <b>{{ appointment.fecha | date: 'dd' }}</b
+                          ><span>{{ appointment.fecha | date: 'MMM' }}</span>
+                        </div>
+                        <div class="appointment-info">
+                          <b>{{ appointment.servicio }}</b
+                          ><span>{{ appointment.medico }} · {{ appointment.especialidad }}</span
+                          ><small
+                            >{{ appointment.fecha | date: 'EEEE, d MMMM' }} ·
+                            {{ appointment.hora }}</small
+                          >
+                        </div>
+                        <span class="status">{{ appointment.estado }}</span
+                        ><button class="cancel-button" (click)="cancelAppointment(appointment.id)">
+                          Cancelar
+                        </button>
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-state">
+                    <span>▣</span><b>No tienes citas próximas</b>
+                    <p>Cuando reserves una cita aparecerá aquí.</p>
+                    <button
+                      class="text-button"
+                      type="button"
+                      (click)="selectPatientPage('booking')"
+                    >
+                      Reservar una cita →
+                    </button>
+                  </div>
+                }
+                @if (cancelledAppointments.length) {
+                  <details class="cancelled-history">
+                    <summary>
+                      Ver citas canceladas <span>{{ cancelledAppointments.length }}</span>
+                    </summary>
+                    <div class="appointment-list">
+                      @for (
+                        appointment of cancelledAppointments;
+                        track trackAppointment($index, appointment)
+                      ) {
+                        <article class="appointment-row">
+                          <div class="date-tile cancelled-date">
+                            <b>{{ appointment.fecha | date: 'dd' }}</b
+                            ><span>{{ appointment.fecha | date: 'MMM' }}</span>
+                          </div>
+                          <div class="appointment-info">
+                            <b>{{ appointment.servicio }}</b
+                            ><span>{{ appointment.medico }} · {{ appointment.especialidad }}</span
+                            ><small
+                              >{{ appointment.fecha | date: 'EEEE, d MMMM' }} ·
+                              {{ appointment.hora }}</small
+                            >
+                          </div>
+                          <span class="status cancelled">Cancelada</span>
+                        </article>
+                      }
+                    </div>
+                  </details>
+                }
+              </section>
+            }
+            @if (patientPage === 'booking') {
+              <section class="surface booking-panel" id="booking">
+                <div class="booking-heading">
+                  <div class="booking-icon">✚</div>
+                  <div>
+                    <span class="eyebrow blue">AGENDA EN LÍNEA</span>
+                    <h2>Reserva una cita</h2>
+                    <p>Elige atención, médico, fecha y horario.</p>
+                  </div>
+                </div>
+                <form (ngSubmit)="createAppointment()">
+                  <label
+                    >Servicio médico<select
+                      name="service"
+                      [(ngModel)]="booking.servicioId"
+                      required
+                    >
+                      <option [ngValue]="0" disabled>Selecciona un servicio</option>
+                      @for (service of services; track service.id) {
+                        <option [ngValue]="service.id">
+                          {{ service.nombre }} · S/ {{ service.precio }}
+                        </option>
+                      }
+                    </select></label
+                  ><label
+                    >Profesional<select
+                      name="doctor"
+                      [(ngModel)]="booking.medicoId"
+                      (ngModelChange)="loadSlots()"
+                      required
+                    >
+                      <option [ngValue]="0" disabled>Selecciona un médico</option>
+                      @for (doctor of doctors; track doctor.id) {
+                        <option [ngValue]="doctor.id">
+                          {{ doctor.nombreCompleto }} — {{ doctor.especialidad }}
+                        </option>
+                      }
+                    </select></label
+                  ><label
+                    >Fecha<input
+                      type="date"
+                      name="fecha"
+                      [(ngModel)]="booking.fecha"
+                      (ngModelChange)="loadSlots()"
+                      [min]="minDate"
+                      required /></label
+                  ><label
+                    >Horario<select name="hora" [(ngModel)]="booking.hora" required>
+                      <option value="">
+                        {{
+                          !booking.medicoId || !booking.fecha
+                            ? 'Elige médico y fecha primero'
+                            : slotsLoading
+                              ? 'Buscando horarios disponibles…'
+                              : slots.length
+                                ? 'Selecciona un horario disponible'
+                                : 'No hay horarios disponibles ese día'
+                        }}
+                      </option>
+                      @for (slot of slots; track slot) {
+                        <option [value]="slot">{{ slot }}</option>
+                      }
+                    </select></label
+                  >
+                  @if (
+                    booking.fecha &&
+                    booking.medicoId &&
+                    booking.hora &&
+                    slots.includes(booking.hora)
+                  ) {
+                    <div class="booking-confirmation">
+                      <span>✓</span>
+                      <div>
+                        <small>TU RESERVA SERÁ</small
+                        ><b>{{ selectedDateLabel }} · {{ booking.hora }}</b>
+                      </div>
+                    </div>
+                  }
+                  <label
+                    >Motivo de consulta <span class="optional">(opcional)</span
+                    ><textarea
+                      name="motivo"
+                      [(ngModel)]="booking.motivo"
+                      rows="2"
+                      maxlength="255"
+                      placeholder="Cuéntanos brevemente cómo podemos ayudarte"
+                    ></textarea></label
+                  ><button class="primary-button" type="submit" [disabled]="busy">
+                    Confirmar reserva <span>→</span>
+                  </button>
+                </form>
+              </section>
+            }
+          </div>
+        } @else {
+          @if (message) {
+            <div class="notice" [class.error]="messageError">{{ message }}</div>
+          }
+          @if (adminPage === 'dashboard') {
+            <div class="welcome-row">
+              <div>
+                <span class="eyebrow blue">CENTRO DE CONTROL</span>
+                <h1>Panel administrativo</h1>
+                <p>Resumen de actividad y reservas de SaludYa.</p>
+              </div>
+              <span class="date-chip">◷ {{ today }}</span>
+            </div>
+            <div class="metric-grid admin-metrics">
+              <article class="metric-card">
+                <div class="metric-icon">▣</div>
+                <span>Citas de hoy</span><b>{{ adminData?.reservasHoy ?? '—' }}</b
+                ><small>Reservas para la fecha</small>
+                <div class="metric-decoration">✦</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-icon">◷</div>
+                <span>Pendientes</span><b>{{ adminData?.reservasPendientes ?? '—' }}</b
+                ><small>Requieren seguimiento</small>
+                <div class="metric-decoration">◷</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-icon">♙</div>
+                <span>Pacientes</span><b>{{ adminData?.totalPacientes ?? '—' }}</b
+                ><small>Usuarios registrados</small>
+                <div class="metric-decoration">♡</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-icon">✚</div>
+                <span>Médicos activos</span><b>{{ adminData?.medicosActivos ?? '—' }}</b
+                ><small>Profesionales disponibles</small>
+                <div class="metric-decoration">✚</div>
+              </article>
+            </div>
+            <div class="admin-analytics">
+              <section class="surface chart-panel">
+                <div class="section-heading">
+                  <div>
+                    <h2>Actividad de citas</h2>
+                    <p>Reservas registradas durante los últimos meses.</p>
+                  </div>
+                  <span class="chart-key"><i></i> Citas</span>
+                </div>
+                @if (adminData?.reservasPorMes?.length) {
+                  <div class="bar-chart">
+                    @for (month of adminData?.reservasPorMes; track month.mes) {
+                      <div class="bar-column">
+                        <span>{{ month.total }}</span>
+                        <div class="bar-track">
+                          <i [style.height.%]="barHeight(month.total)"></i>
+                        </div>
+                        <small>{{ month.mes }}</small>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="chart-empty">Aún no hay datos de actividad para graficar.</div>
+                }
+              </section>
+              <section class="surface status-panel">
+                <div class="section-heading">
+                  <div>
+                    <h2>Estado de las citas</h2>
+                    <p>Distribución de las reservas.</p>
+                  </div>
+                </div>
+                @if (reservationStates.length) {
+                  <div class="state-list">
+                    @for (state of reservationStates; track state[0]) {
+                      <div class="state-item">
+                        <span
+                          ><i [class]="'state-dot ' + state[0].toLowerCase()"></i
+                          >{{ state[0] }}</span
+                        ><b>{{ state[1] }}</b>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="chart-empty">Sin citas registradas todavía.</div>
+                }
+                <div class="service-highlight">
+                  <span>Servicios disponibles</span><b>{{ adminData?.serviciosActivos ?? 0 }}</b>
+                </div>
+              </section>
+            </div>
+          }
+          @if (adminPage === 'appointments') {
+            <section class="surface admin-table" id="admin-appointments">
+              <div class="section-heading">
+                <div>
+                  <h2>Todas las reservas</h2>
+                  <p>Revisa las citas y actualiza su estado.</p>
+                </div>
+                <span class="soft-badge">{{ adminAppointments.length }} reservas</span>
+              </div>
+
+              @if (adminAppointments.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PACIENTE / SERVICIO</th>
+                        <th>PROFESIONAL</th>
+                        <th>FECHA</th>
+                        <th>ESTADO</th>
+                        <th>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (appointment of adminAppointments; track appointment.id) {
+                        <tr>
+                          <td>
+                            <b>{{ appointment.paciente }}</b>
+                            <small>{{ appointment.servicio }}</small>
+                          </td>
+                          <td>
+                            {{ appointment.medico }}
+                            <small>{{ appointment.especialidad }}</small>
+                          </td>
+                          <td>
+                            {{ appointment.fecha | date: 'dd MMM yyyy' }}
+                            <small>{{ appointment.hora }}</small>
+                          </td>
+                          <td>
+                            <span
+                              class="status"
+                              [class.pending]="appointment.estado === 'PENDIENTE'"
+                              [class.confirmed]="appointment.estado === 'CONFIRMADA'"
+                              [class.attended]="appointment.estado === 'ATENDIDA'"
+                              [class.cancelled]="appointment.estado === 'CANCELADA'"
+                              >{{ appointment.estado }}</span
+                            >
+                          </td>
+                          <td>
+                            <div class="admin-actions">
+                              @if (appointment.estado === 'PENDIENTE') {
+                                <button
+                                  type="button"
+                                  (click)="
+                                    changeAdminAppointmentStatus(appointment.id, 'CONFIRMADA')
+                                  "
+                                  [disabled]="adminBusyId === appointment.id"
+                                >
+                                  Confirmar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="cancel-action"
+                                  (click)="
+                                    changeAdminAppointmentStatus(appointment.id, 'CANCELADA')
+                                  "
+                                  [disabled]="adminBusyId === appointment.id"
+                                >
+                                  Cancelar
+                                </button>
+                              } @else if (appointment.estado === 'CONFIRMADA') {
+                                <button
+                                  type="button"
+                                  class="attend-action"
+                                  (click)="changeAdminAppointmentStatus(appointment.id, 'ATENDIDA')"
+                                  [disabled]="adminBusyId === appointment.id"
+                                >
+                                  Marcar atendida
+                                </button>
+                                <button
+                                  type="button"
+                                  class="cancel-action"
+                                  (click)="
+                                    changeAdminAppointmentStatus(appointment.id, 'CANCELADA')
+                                  "
+                                  [disabled]="adminBusyId === appointment.id"
+                                >
+                                  Cancelar
+                                </button>
+                              } @else {
+                                <span>—</span>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <span>▣</span>
+                  <b>No hay reservas para mostrar</b>
+                  <p>Las citas nuevas aparecerán aquí.</p>
+                </div>
+              }
+            </section>
+          }
+
+          @if (adminPage === 'patients') {
+            <section class="surface admin-table" id="admin-patients">
+              <div class="section-heading">
+                <div>
+                  <h2>Pacientes registrados</h2>
+                  <p>Consulta las cuentas y su estado.</p>
+                </div>
+                <span class="soft-badge">{{ adminPatients.length }} pacientes</span>
+              </div>
+
+              @if (adminPatients.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>PACIENTE</th>
+                        <th>CORREO</th>
+                        <th>DNI / TELÉFONO</th>
+                        <th>ESTADO</th>
+                        <th>ACCIÓN</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (patient of adminPatients; track patient.id) {
+                        <tr>
+                          <td>
+                            <b>{{ patient.nombres }} {{ patient.apellidos }}</b>
+                          </td>
+                          <td>{{ patient.email }}</td>
+                          <td>
+                            {{ patient.dni }}
+                            <small>{{ patient.telefono || 'Sin teléfono' }}</small>
+                          </td>
+                          <td>
+                            <span class="status" [class.cancelled]="!patient.activo">
+                              {{ patient.activo ? 'ACTIVO' : 'INACTIVO' }}
+                            </span>
+                          </td>
+                          <td>
+                            <div class="admin-actions">
+                              <button
+                                type="button"
+                                [class.attend-action]="!patient.activo"
+                                [class.cancel-action]="patient.activo"
+                                [disabled]="adminPatientBusyId === patient.id"
+                                (click)="togglePatientStatus(patient)"
+                              >
+                                {{ patient.activo ? 'Desactivar' : 'Activar' }}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <span>♙</span>
+                  <b>No hay pacientes registrados</b>
+                  <p>Las nuevas cuentas aparecerán aquí.</p>
+                </div>
+              }
+            </section>
+          }
+
+          @if (adminPage === 'specialties') {
+            <section class="surface admin-table" id="admin-specialties">
+              <div class="section-heading">
+                <div>
+                  <h2>Especialidades médicas</h2>
+                  <p>Agrega y administra las áreas de atención de la clínica.</p>
+                </div>
+                <span class="soft-badge">{{ specialties.length }} especialidades</span>
+              </div>
+
+              <form class="register-form" (ngSubmit)="saveSpecialty()">
+                <label>
+                  Nombre de la especialidad
+                  <input
+                    name="specialtyName"
+                    [(ngModel)]="specialtyForm.nombre"
+                    maxlength="80"
+                    placeholder="Ej. Cardiología"
+                    required
+                  />
+                </label>
+                <div class="admin-actions">
+                  <button type="submit" [disabled]="specialtySaving">
+                    {{
+                      specialtySaving
+                        ? 'Guardando…'
+                        : editingSpecialtyId
+                          ? 'Guardar cambios'
+                          : 'Crear especialidad'
+                    }}
+                  </button>
+                  @if (editingSpecialtyId) {
+                    <button type="button" class="cancel-action" (click)="cancelSpecialtyEdit()">
+                      Cancelar edición
+                    </button>
+                  }
+                </div>
+              </form>
+
+              @if (specialties.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ESPECIALIDAD</th>
+                        <th>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (specialty of specialties; track specialty.id) {
+                        <tr>
+                          <td>
+                            <b>{{ specialty.nombre }}</b>
+                          </td>
+                          <td>
+                            <div class="admin-actions">
+                              <button type="button" (click)="editSpecialty(specialty)">
+                                Editar
+                              </button>
+                              <button
+                                type="button"
+                                class="cancel-action"
+                                [disabled]="specialtyBusyId === specialty.id"
+                                (click)="deleteSpecialty(specialty)"
+                              >
+                                Eliminar
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <span>♡</span><b>No hay especialidades</b>
+                  <p>Crea una especialidad para asociarla a médicos y servicios.</p>
+                </div>
+              }
+            </section>
+          }
+
+          @if (adminPage === 'doctors') {
+            <section class="surface admin-table" id="admin-doctors">
+              <div class="section-heading">
+                <div>
+                  <h2>Médicos</h2>
+                  <p>Registra profesionales y controla si aparecen disponibles para citas.</p>
+                </div>
+                <span class="soft-badge">{{ adminDoctors.length }} médicos</span>
+              </div>
+
+              <form class="register-form" (ngSubmit)="saveDoctor()">
+                <div class="two-fields">
+                  <label
+                    >Nombre completo
+                    <input
+                      name="doctorName"
+                      [(ngModel)]="doctorForm.nombreCompleto"
+                      maxlength="120"
+                      placeholder="Ej. Dra. Ana Torres Vega"
+                      required
+                    />
+                  </label>
+                  <label
+                    >Número de colegiatura
+                    <input
+                      name="doctorLicense"
+                      [(ngModel)]="doctorForm.colegiatura"
+                      maxlength="10"
+                      placeholder="CMP"
+                      required
+                    />
+                  </label>
+                </div>
+                <label
+                  >Especialidad
+                  <select name="doctorSpecialty" [(ngModel)]="doctorForm.especialidadId" required>
+                    <option [ngValue]="0" disabled>Selecciona una especialidad</option>
+                    @for (specialty of specialties; track specialty.id) {
+                      <option [ngValue]="specialty.id">{{ specialty.nombre }}</option>
+                    }
+                  </select>
+                </label>
+                <div class="admin-actions">
+                  <button type="submit" [disabled]="doctorSaving || !specialties.length">
+                    {{
+                      doctorSaving
+                        ? 'Guardando…'
+                        : editingDoctorId
+                          ? 'Guardar cambios'
+                          : 'Registrar médico'
+                    }}
+                  </button>
+                  @if (editingDoctorId) {
+                    <button type="button" class="cancel-action" (click)="cancelDoctorEdit()">
+                      Cancelar edición
+                    </button>
+                  }
+                </div>
+              </form>
+
+              @if (scheduleDoctor) {
+                <div id="doctor-schedule" class="surface schedule-editor">
+                  <div class="section-heading">
+                    <div>
+                      <h2>Agenda semanal: {{ scheduleDoctor.nombreCompleto }}</h2>
+                      <p>
+                        Activa los días de atención y elige el horario. Se ofrecen citas cada 30
+                        minutos.
+                      </p>
+                    </div>
+                  </div>
+                  <form class="register-form" (ngSubmit)="saveDoctorSchedule()">
+                    @for (row of doctorScheduleRows; track row.diaSemana) {
+                      <div
+                        class="two-fields schedule-row"
+                        style="grid-template-columns: 1fr 1fr 1fr"
+                      >
+                        <label class="schedule-day">
+                          <input
+                            type="checkbox"
+                            style="width: 16px; padding: 0"
+                            [name]="'scheduleDay' + row.diaSemana"
+                            [(ngModel)]="row.activo"
+                          />
+                          {{ row.nombre }}
+                        </label>
+                        <label
+                          >Desde
+                          <input
+                            type="time"
+                            [name]="'scheduleStart' + row.diaSemana"
+                            [(ngModel)]="row.horaInicio"
+                            min="08:00"
+                            max="17:30"
+                            [disabled]="!row.activo"
+                          />
+                        </label>
+                        <label
+                          >Hasta
+                          <input
+                            type="time"
+                            [name]="'scheduleEnd' + row.diaSemana"
+                            [(ngModel)]="row.horaFin"
+                            min="08:30"
+                            max="18:00"
+                            [disabled]="!row.activo"
+                          />
+                        </label>
+                      </div>
+                    }
+                    <div class="admin-actions">
+                      <button type="submit" [disabled]="scheduleSaving">
+                        {{ scheduleSaving ? 'Guardando agenda…' : 'Guardar agenda' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="cancel-action"
+                        (click)="cancelDoctorScheduleEdit()"
+                      >
+                        Cerrar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              }
+
+              @if (adminDoctors.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>MÉDICO</th>
+                        <th>COLEGIATURA</th>
+                        <th>ESPECIALIDAD</th>
+                        <th>ESTADO</th>
+                        <th>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (doctor of adminDoctors; track doctor.id) {
+                        <tr>
+                          <td>
+                            <b>{{ doctor.nombreCompleto }}</b>
+                          </td>
+                          <td>{{ doctor.colegiatura }}</td>
+                          <td>{{ doctor.especialidad }}</td>
+                          <td>
+                            <span class="status" [class.cancelled]="!doctor.activo">{{
+                              doctor.activo ? 'ACTIVO' : 'INACTIVO'
+                            }}</span>
+                          </td>
+                          <td>
+                            <div class="admin-actions">
+                              <button type="button" (click)="editDoctor(doctor)">Editar</button>
+                              <button type="button" (click)="configureDoctorSchedule(doctor)">
+                                Agenda
+                              </button>
+                              <button
+                                type="button"
+                                [class.attend-action]="!doctor.activo"
+                                [class.cancel-action]="doctor.activo"
+                                [disabled]="doctorBusyId === doctor.id"
+                                (click)="toggleDoctorStatus(doctor)"
+                              >
+                                {{ doctor.activo ? 'Desactivar' : 'Activar' }}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <span>♙</span><b>No hay médicos registrados</b>
+                  <p>Registra un médico para que pueda recibir reservas.</p>
+                </div>
+              }
+            </section>
+          }
+
+          @if (adminPage === 'services') {
+            <section class="surface admin-table" id="admin-services">
+              <div class="section-heading">
+                <div>
+                  <h2>Servicios médicos</h2>
+                  <p>Crea servicios y administra precio, duración y disponibilidad.</p>
+                </div>
+                <span class="soft-badge">{{ adminServices.length }} servicios</span>
+              </div>
+
+              <form class="register-form" (ngSubmit)="saveService()">
+                <div class="two-fields">
+                  <label>
+                    Nombre del servicio
+                    <input
+                      name="serviceName"
+                      [(ngModel)]="serviceForm.nombre"
+                      maxlength="100"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Especialidad
+                    <select
+                      name="serviceSpecialty"
+                      [(ngModel)]="serviceForm.especialidadId"
+                      required
+                    >
+                      <option [ngValue]="0" disabled>Selecciona una especialidad</option>
+                      @for (specialty of specialties; track specialty.id) {
+                        <option [ngValue]="specialty.id">{{ specialty.nombre }}</option>
+                      }
+                    </select>
+                  </label>
+                </div>
+
+                <label>
+                  Descripción
+                  <textarea
+                    name="serviceDescription"
+                    [(ngModel)]="serviceForm.descripcion"
+                    maxlength="255"
+                    rows="2"
+                    placeholder="Describe brevemente el servicio"
+                  ></textarea>
+                </label>
+
+                <div class="two-fields">
+                  <label>
+                    Precio (S/)
+                    <input
+                      type="number"
+                      name="servicePrice"
+                      [(ngModel)]="serviceForm.precio"
+                      min="0.01"
+                      step="0.01"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Duración (minutos)
+                    <input
+                      type="number"
+                      name="serviceDuration"
+                      [(ngModel)]="serviceForm.duracionMin"
+                      min="5"
+                      step="5"
+                      required
+                    />
+                  </label>
+                </div>
+
+                <div class="admin-actions">
+                  <button type="submit" [disabled]="serviceSaving">
+                    {{
+                      serviceSaving
+                        ? 'Guardando…'
+                        : editingServiceId
+                          ? 'Guardar cambios'
+                          : 'Crear servicio'
+                    }}
+                  </button>
+                  @if (editingServiceId) {
+                    <button type="button" class="cancel-action" (click)="cancelServiceEdit()">
+                      Cancelar edición
+                    </button>
+                  }
+                </div>
+              </form>
+
+              @if (adminServices.length) {
+                <div class="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>SERVICIO</th>
+                        <th>ESPECIALIDAD</th>
+                        <th>PRECIO</th>
+                        <th>DURACIÓN</th>
+                        <th>ESTADO</th>
+                        <th>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (service of adminServices; track service.id) {
+                        <tr>
+                          <td>
+                            <b>{{ service.nombre }}</b>
+                            <small>{{ service.descripcion || 'Sin descripción' }}</small>
+                          </td>
+                          <td>{{ service.especialidad }}</td>
+                          <td>S/ {{ service.precio | number: '1.2-2' }}</td>
+                          <td>{{ service.duracionMin }} min</td>
+                          <td>
+                            <span class="status" [class.cancelled]="!service.activo">
+                              {{ service.activo ? 'ACTIVO' : 'INACTIVO' }}
+                            </span>
+                          </td>
+                          <td>
+                            <div class="admin-actions">
+                              <button type="button" (click)="editService(service)">Editar</button>
+                              <button
+                                type="button"
+                                [class.attend-action]="!service.activo"
+                                [class.cancel-action]="service.activo"
+                                [disabled]="adminServiceBusyId === service.id"
+                                (click)="toggleServiceStatus(service)"
+                              >
+                                {{ service.activo ? 'Desactivar' : 'Activar' }}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-state">
+                  <span>♡</span>
+                  <b>No hay servicios registrados</b>
+                  <p>Crea un servicio para que aparezca en las reservas.</p>
+                </div>
+              }
+            </section>
+          }
+        }
+        <footer class="page-footer">© 2026 SaludYa <span>Hecho para cuidar de ti.</span></footer>
+      </section>
+    </main>
+  </div>
+}

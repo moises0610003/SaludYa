@@ -1,0 +1,19 @@
+# Dependencies and generated artifacts
+**/node_modules/
+**/dist/
+**/target/
+**/.angular/
+**/coverage/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE and OS files
+.DS_Store
+.idea/
+.vscode/
+*.iml
